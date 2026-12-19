@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local dev. Never commit real values.
+DEEPSEEK_API_KEY=sk-placeholder
+BETTER_AUTH_SECRET=change-me-32-bytes-min
+# 32 random bytes, base64. Encrypts customer LLM API keys at rest (AES-GCM).
+ENCRYPTION_KEY=base64-32-bytes-placeholder
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Cloudflare for SaaS custom hostnames (zone that owns BLOG_ROOT_DOMAIN)
+CF_API_TOKEN=
+CF_ZONE_ID=
+# Turnstile test secret that always passes
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

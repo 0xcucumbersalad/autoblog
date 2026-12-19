@@ -1,0 +1,49 @@
+/**
+ * AutoBlog Worker. Resource IDs are omitted on purpose: `wrangler dev` creates
+ * local resources and `wrangler deploy` provisions remote ones and writes IDs back.
+ * Secrets: see .dev.vars.example.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "auto-blog",
+	"compatibility_date": "2026-12-16",
+	"compatibility_flags": ["nodejs_compat"],
+	"main": "./workers/app.ts",
+	"vars": {
+		// Public URL of the dashboard. Used for auth callbacks, emails and CSRF origin checks.
+		"APP_URL": "http://localhost:5173",
+		// Hosted blogs live at <slug>.BLOG_ROOT_DOMAIN (point a wildcard route at this Worker).
+		"BLOG_ROOT_DOMAIN": "blogs.example.com",
+		// Customers CNAME blog.theirsite.com to this host (Cloudflare for SaaS fallback origin).
+		"CNAME_TARGET": "edge.example.com",
+		// Default model for posts (DEEPSEEK_API_KEY secret). Workspaces can connect their own OpenAI-compatible key instead.
+		"PLATFORM_MODEL": "deepseek-flash",
+		// Comma-separated emails with access to /admin. Set your email (it must be verified).
+		"ADMIN_EMAILS": "",
+		// Turnstile site key. This test key always passes; create a real widget for production.
+		"TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+		// Sender for transactional email. The domain must be onboarded for Email Sending.
+		"EMAIL_FROM": "hello@example.com",
+		// Self-hosted edition: no billing, no plan limits, no badge.
+		"EDITION": "oss"
+	},
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "auto-blog", "migrations_dir": "drizzle" }
+	],
+	"kv_namespaces": [{ "binding": "CACHE" }],
+	"browser": { "binding": "BROWSER" },
+	// Transactional email (approvals, invites, password reset). Domain must be onboarded:
+	// `npx wrangler email sending enable <your domain>`. Local dev simulates delivery.
+	"send_email": [{ "name": "EMAIL" }],
+	"workflows": [
+		{ "name": "generate-post", "binding": "POST_WORKFLOW", "class_name": "GeneratePostWorkflow" }
+	],
+	"ratelimits": [
+		{ "name": "ANALYZE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+		{ "name": "AUTH_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+		{ "name": "API_LIMITER", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
+	],
+	"triggers": { "crons": ["0 * * * *"] },
+	"observability": { "enabled": true },
+	"upload_source_maps": true
+}

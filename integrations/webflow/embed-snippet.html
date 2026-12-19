@@ -1,0 +1,35 @@
+<!--
+  AutoBlog latest posts — Webflow embed.
+
+  1. In the Designer, drag an "Embed" (Code Embed) element where the posts
+     should appear and paste this snippet.
+  2. Replace ab_pk_YOUR_KEY with your API key (AutoBlog → your site →
+     Integrations). It is a publishable, read-only key: it only reads posts
+     that are already public, so it is safe in page code. Restrict it to your
+     Webflow domains in the dashboard.
+  3. Publish. The widget does not render in the Designer canvas, only on the
+     published or preview site.
+
+  Options:
+    data-limit   1–24 posts (default 6)
+    data-layout  list | grid
+    data-show    comma list of date,description,readingTime (default: all)
+    data-theme   inherit (use your site's font and text color) | light | dark
+
+  The widget renders inside a shadow root, so your site's CSS will not break
+  it and its CSS will not leak into your site. Links open the post on your
+  AutoBlog blog.
+
+  Using it on several pages? Put the <script> line once in
+  Site settings → Custom code → Footer code and keep only the <div> in each
+  embed. Content added later (tabs, modals) can call window.AutoBlog.render().
+-->
+<div
+  data-autoblog
+  data-key="ab_pk_YOUR_KEY"
+  data-limit="6"
+  data-layout="grid"
+  data-show="date,description,readingTime"
+  data-theme="inherit"
+></div>
+<script src="https://autoblog.app/embed.js" async></script>
